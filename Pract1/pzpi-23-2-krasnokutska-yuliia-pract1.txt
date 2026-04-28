@@ -34,6 +34,7 @@
                          «Приклади програмного коду»
 3   27.03.2026 0.3       Створено розділ «Посилання на відеозапис доповіді
                          та текст хронологічного опису доповідей»
+4   28.04.2026 0.4       Створено розділ «Використані засоби ШІ»
                                                                               3
                                   2 ЗАВДАННЯ
 
@@ -342,113 +343,269 @@
 
 
 Рисунок Б.12 – Слайд 12
-                                                                       18
+                                                                      18
                             ДОДАТОК В
-                    Приклади програмного коду
+             Приклади програмного коду, запити до ШІ
 
 В.1 Реалізація системи генерації звітів з використанням спадкування
 
-public abstract class Report {
-    public abstract void Generate();
-}
-
-public class CategoryReportHtml : Report {
-    public override void Generate() =>
-        Console.WriteLine("<html><body><h1>Звіт за категоріями</
-h1>...</body></html>");
-}
-
-public class CategoryReportJson : Report {
-    public override void Generate() =>
-        Console.WriteLine("{ \"title\": \"Category Report\",
+1 using System;
+2
+3 namespace ReportSystem
+4 {
+5      //inheritance
+6      public abstract class ReportInheritance
+7      {
+8          public abstract void Generate();
+9      }
+10
+11     public class CategoryReportHtml : ReportInheritance
+12     {
+13         public override void Generate() =>
+14             Console.WriteLine("<html><body><h1>Звіт за
+категоріями</h1>...</body></html>");
+15     }
+16
+17     public class CategoryReportJson : ReportInheritance
+18     {
+19         public override void Generate() =>
+20             Console.WriteLine("{ \"title\": \"Category Report\",
 \"items\": [...] }");
-}
-
-public class CategoryReportPdf : Report {
-    public override void Generate() =>
-        Console.WriteLine("[PDF Content: Category Report with Tables
-and Charts]");
-}
-
-public class MonthlyReportHtml : Report {
-    public override void Generate() =>
-        Console.WriteLine("<html><body><h1>Місячний звіт</h1>...</
-body></html>");
-}
-
-public class MonthlyReportJson : Report {
-    public override void Generate() =>
-        Console.WriteLine("{ \"title\": \"Monthly Report\", \"data\":
-[...] }");
-}
-
-public class MonthlyReportPdf : Report {
-    public override void Generate() =>
-        Console.WriteLine("[PDF Content: Monthly Financial
+21     }
+22
+23     public class CategoryReportPdf : ReportInheritance
+24     {
+25         public override void Generate() =>
+26             Console.WriteLine("[PDF Content: Category Report with
+Tables and Charts]");
+27     }
+28
+29     public class MonthlyReportHtml : ReportInheritance
+30     {
+31         public override void Generate() =>
+32             Console.WriteLine("<html><body><h1>Місячний звіт</
+h1>...</body></html>");
+33     }
+34
+35     public class MonthlyReportJson : ReportInheritance
+36     {
+37         public override void Generate() =>
+38             Console.WriteLine("{ \"title\": \"Monthly Report\",
+\"data\": [...] }");
+39     }
+40
+41     public class MonthlyReportPdf : ReportInheritance
+42     {
+43         public override void Generate() =>
+44             Console.WriteLine("[PDF Content: Monthly Financial
+                                                                       19
 Summary]");
-}
+45     }
 
 
 В.2 Реалізація системи генерації звітів з використанням патерну Міст
 
-public interface IReportFormatter {
-    void RenderHeader(string title);
-    void RenderData(string content);
-    void RenderFooter();
-}
-                                                                      19
-public class JsonFormatter : IReportFormatter {
-    public void RenderHeader(string title) =>
-        Console.WriteLine($"{{ \"title\": \"{title}\",");
-
-    public void RenderData(string content) =>
-        Console.WriteLine($" \"data\": \"{content}\",");
-
-    public void RenderFooter() =>
-        Console.WriteLine(" \"status\": \"success\" }");
-}
-
-public class PdfFormatter : IReportFormatter {
-    public void RenderHeader(string title) =>
-        Console.WriteLine($"[PDF] --- {title} ---");
-
-    public void RenderData(string content) =>
-        Console.WriteLine($"[PDF] Body: {content}");
-
-    public void RenderFooter() =>
-        Console.WriteLine("[PDF] End of Document");
-}
-
-public class HtmlFormatter : IReportFormatter {
-    public void RenderHeader(string title) =>
-        Console.WriteLine($"<html><body><h1>{title}</h1>");
-
-    public void RenderData(string content) =>
-        Console.WriteLine($" <p>{content}</p>");
-
-    public void RenderFooter() =>
-        Console.WriteLine("</body></html>");
-}
-
-public abstract class Report {
-    protected IReportFormatter _formatter;
-
-    protected Report(IReportFormatter formatter) => _formatter =
-formatter;
-
-    public abstract void Generate();
-}
-
-public class CategoryReport : Report {
-    public CategoryReport(IReportFormatter formatter) :
+46
+47     //implementor
+48     public interface IReportFormatter
+49     {
+50         void RenderHeader(string title);
+51         void RenderData(string content);
+52         void RenderFooter();
+53     }
+54
+55     //concrete implementation
+56     public class JsonFormatter : IReportFormatter
+57     {
+58         public void RenderHeader(string title) =>
+59             Console.WriteLine($"{{ \"title\": \"{title}\",");
+60
+61         public void RenderData(string content) =>
+62             Console.WriteLine($" \"data\": \"{content}\",");
+63
+64         public void RenderFooter() =>
+65             Console.WriteLine(" \"status\": \"success\" }");
+66     }
+67
+68     public class PdfFormatter : IReportFormatter
+69     {
+70         public void RenderHeader(string title) =>
+71             Console.WriteLine($"[PDF] --- {title} ---");
+72
+73         public void RenderData(string content) =>
+74             Console.WriteLine($"[PDF] Body: {content}");
+75
+76         public void RenderFooter() =>
+77             Console.WriteLine("[PDF] End of Document");
+78     }
+79
+80     public class HtmlFormatter : IReportFormatter
+81     {
+82         public void RenderHeader(string title) =>
+83             Console.WriteLine($"<html><body><h1>{title}</h1>");
+84
+85         public void RenderData(string content) =>
+86             Console.WriteLine($" <p>{content}</p>");
+87
+88         public void RenderFooter() =>
+89             Console.WriteLine("</body></html>");
+90     }
+91
+92     //abstraction
+93     public abstract class ReportBridge
+94     {
+95         protected IReportFormatter _formatter; //bridge
+96
+                                                                      20
+97         protected ReportBridge(IReportFormatter formatter) =>
+_formatter = formatter;
+98
+99         public abstract void Generate();
+100     }
+101
+102     //refined abstraction
+103     public class CategoryReport : ReportBridge
+104     {
+105         public CategoryReport(IReportFormatter formatter) :
 base(formatter) { }
+106
+107         public override void Generate() {
+108             _formatter.RenderHeader("Звіт за категоріями");
+109             _formatter.RenderData("Їжа: 1200 UAH, Транспорт: 400
+UAH");
+110             _formatter.RenderFooter();
+111         }
+112     }
+113
+114     class Program
+115     {
+116         static void Main(string[] args)
+117         {
+118             IReportFormatter myJson = new JsonFormatter();
+119             ReportBridge myReport = new CategoryReport(myJson);
+120
+121             myReport.Generate();
+122         }
+123     }
 
-    public override void Generate() {
-        _formatter.RenderHeader("Звіт за категоріями");
 
-        _formatter.RenderData("Їжа: 1200 UAH, Транспорт: 400 UAH");
+В.3 Запит №1
 
-        _formatter.RenderFooter();
-    }
-}
+–   Назва інструменту та версія: Gemini 3 Flash (Google).
+–   Мета використання: створення UML-діаграми класів, що відповідає
+    патерну Міст (Bridge).
+–   Текст запиту:
+
+1   Згенеруй код PlantUML для структурної діаграми класів патерна
+2   Міст (Bridge) відповідно до GoF.
+
+
+–   Відповідь:
+
+1   Ось код PlantUML для структурної діаграми патерна Міст
+2   (Bridge), який відповідає класичному опису з книги "Банди
+3   чотирьох" (GoF), а також пояснення того, як ця схема працює:
+4
+5   ```plantuml
+6   @startuml Bridge
+7
+8   skinparam classAttributeIconSize 0
+                                                                  21
+9 skinparam monochrome true
+10 skinparam shadowing false
+11 hide empty members
+12
+13 package "Abstraction Hierarchy" {
+14     abstract class Abstraction {
+15         - implementor: Implementor
+16         + Abstraction(impl: Implementor)
+17         + {abstract} featureOn()
+18         + {abstract} featureOff()
+19     }
+20
+21     class RefinedAbstractionA {
+22         + RefinedAbstractionA(impl: Implementor)
+23         + featureOn()
+24         + featureOff()
+25         + advancedFeature()
+26     }
+27
+28     class RefinedAbstractionB {
+29         + RefinedAbstractionB(impl: Implementor)
+30         + featureOn()
+31         + featureOff()
+32     }
+33 }
+34
+35 Abstraction o-> Implementor : "делегує виконання"
+36
+37 package "Implementation Hierarchy" {
+38     interface Implementor {
+39         + {abstract} rawOn()
+40         + {abstract} rawOff()
+41     }
+42
+43     class ConcreteImplementorA {
+44         + rawOn()
+45         + rawOff()
+46     }
+47
+48     class ConcreteImplementorB {
+49         + rawOn()
+50         + rawOff()
+51     }
+52 }
+53
+54 Abstraction <|-- RefinedAbstractionA
+55 Abstraction <|-- RefinedAbstractionB
+56 Implementor <|.. ConcreteImplementorA
+57 Implementor <|.. ConcreteImplementorB
+58
+59 note top of Abstraction : Визначає високорівневий інтерфейс.
+60 \nУтримує посилання на Реалізатора.
+61 note top of Implementor : Визначає базовий інтерфейс
+62 \nдля конкретних реалізацій.
+63 note bottom of RefinedAbstractionA : Розширює інтерфейс
+64 Абстракції
+65 \n(наприклад, додає нову кнопку).
+                                                                             22
+      66   note bottom of ConcreteImplementorA : Конкретна реалізація
+      67   \n(наприклад, для ОС Windows).
+      68
+      69   @enduml
+      70   ```
+      71
+      72   ###Пояснення структури діаграми
+      73   Ця діаграма візуалізує поділ системи на два незалежні рівні, що
+      74   є ключовою ознакою патерна Міст:
+      75   1. Абстракція (Ліва частина):
+      76     * Abstraction: Це базовий клас, який містить посилання на
+      77       об'єкт-реалізатор (implementor). Він не виконує роботу
+      78       самостійно, а лише слугує оболонкою для взаємодії з
+      79       клієнтом.
+      80     * RefinedAbstraction (Уточнена абстракція): Це класи, які
+      81       розширюють базовий інтерфейс, додаючи специфічну логіку
+      82       (наприклад, метод advancedFeature), але все одно
+      83       використовують реалізатора для базових операцій.
+      84   2. Реалізація (Права частина):
+      85     * Implementor (Реалізатор): Інтерфейс, який
+      86       визначає набір примітивних операцій (rawOn, rawOff). Це
+      87       фундамент, на якому будується робота абстракції.
+      88     * ConcreteImplementor: Конкретні класи, що впроваджують ці
+      89       операції за допомогою специфічного коду (наприклад,
+      90       окремо для різних ОС чи форматів даних).
+      91   3. Зв'язок (Міст):
+      92     * Лінія з порожнім ромбом (агрегація) вказує на те, що
+      93       Abstraction володіє посиланням на Implementor.
+      94     * Делегування: Коли клієнт викликає метод в
+      95       абстракції, вона просто перенаправляє (делегує) цей запит
+      96       об’єкту-реалізатору. Це дозволяє змінювати реалізацію під
+      97       час виконання програми, не впливаючи на клієнтський код.
+
+
+      Внесок автора: проаналізовано згенерований код на відповідність стандартам
+та підтверджено коректність відображення слабкого зв’язку між абстракцією
+та реалізацією, самостійно сформульовано теоретичні положення, розроблено
+загальну концепцію прикладу та написано код на основі отриманої UML-діаграми
+класів.
 
