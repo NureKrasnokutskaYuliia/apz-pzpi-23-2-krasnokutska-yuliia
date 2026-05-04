@@ -190,14 +190,14 @@
 формується – типи звітів) та Реалізацію (як саме дані відображаються – формати
 виводу). Це дозволяє замінити успадкування композицією.
                                                                              8
-     3.4.2.1 Реалізація
+      3.4.2.1 Реалізація
 
-     Інтерфейс IReportFormatter [додаток В.2] як «Міст». Він визначає базові
+      Інтерфейс IReportFormatter [додаток В.2] як «Міст». Він визначає базові
 операції, які мають підтримувати всі формати. Додавання нового формату
 (наприклад, Excel) вимагатиме створення лише одного класу реалізації, замість
 множення класів для кожного типу звіту. Конкретні реалізації інтерфейсу
 відповідають за логіку формування конкретного типу файлу.
-     Абстракція відповідає за підготовку даних та визначення структури звіту.
+      Абстракція відповідає за підготовку даних та визначення структури звіту.
 Вона містить посилання на об’єкт реалізації (IReportFormatter) [додаток В.2] і
 використовує його як інструмент. Це забезпечує гнучкість: конкретний формат
 можна передати об’єкту звіту безпосередньо під час його ініціалізації. Кінцевим
@@ -205,34 +205,33 @@
 розширюють базову логіку звіту, делегуючи безпосередній рендеринг об’єкту-
 форматтеру.
 
-     3.5 Організація Git-репозиторію
+      3.5 Організація Git-репозиторію
 
-     Назва репозиторію: apz-pzpi-23-2-krasnokutska-yuliia.
-     Структура репозиторію:
+      Назва репозиторію: apz-pzpi-23-2-krasnokutska-yuliia.
+      Структура репозиторію:
 
-     Pract1/
-     Pract2/
-     README.md
-     LICENSE
+1   Pract1/
+2   Pract2/
+3   README.md
+4   LICENSE
+
+      Файл опису репозиторію README.md:
+
+1   #apz-pzpi-23-2-krasnokutska-yuliia
+2
+3   ПЗПІ-23-2
+4
+5   Краснокутська Юлія
+6
+7   Патерн проєктування Міст
+8
+9   Архітектура програмної системи Instagram
 
 
-     Файл опису репозиторію README.md:
+      3.6 Підготовка презентації
 
-     #apz-pzpi-23-2-krasnokutska-yuliia
-
-     ПЗПІ-23-2
-
-     Краснокутська Юлія
-
-     Патерн проєктування Міст
-
-     Архітектура програмної системи Instagram
-
-
-     3.6 Підготовка презентації
-
-     Слайди створено відповідно до таких вимог:
-     а)   українська мова;
+      Слайди створено відповідно до таких вимог:
+      а)   українська мова;
                                                          9
 б)   науково-технічний стиль;
 в)   нумерація слайдів;
@@ -343,265 +342,266 @@
 
 
 Рисунок Б.12 – Слайд 12
-                                                                      18
-                            ДОДАТОК В
-             Приклади програмного коду, запити до ШІ
+                                                                            18
+                                  ДОДАТОК В
+                   Приклади програмного коду, запити до ШІ
 
-В.1 Реалізація системи генерації звітів з використанням спадкування
+      В.1 Реалізація системи генерації звітів з використанням спадкування
 
-1 using System;
-2
-3 namespace ReportSystem
-4 {
-5      //inheritance
-6      public abstract class ReportInheritance
-7      {
-8          public abstract void Generate();
-9      }
+ 1 using System;
+ 2
+ 3 namespace ReportSystem
+ 4 {
+ 5     //inheritance
+ 6     public abstract class ReportInheritance
+ 7     {
+ 8         public abstract void Generate();
+ 9     }
 10
 11     public class CategoryReportHtml : ReportInheritance
 12     {
 13         public override void Generate() =>
-14             Console.WriteLine("<html><body><h1>Звіт за
-категоріями</h1>...</body></html>");
-15     }
+14             Console.WriteLine("<html><body><h1>Звіт за категоріями</
+     h1>...</body></html>");
+15       }
 16
-17     public class CategoryReportJson : ReportInheritance
-18     {
-19         public override void Generate() =>
-20             Console.WriteLine("{ \"title\": \"Category Report\",
-\"items\": [...] }");
-21     }
+17       public class CategoryReportJson : ReportInheritance
+18       {
+19           public override void Generate() =>
+20               Console.WriteLine("{ \"title\": \"Category Report\",
+     \"items\": [...] }");
+21       }
 22
-23     public class CategoryReportPdf : ReportInheritance
-24     {
-25         public override void Generate() =>
-26             Console.WriteLine("[PDF Content: Category Report with
-Tables and Charts]");
-27     }
+23       public class CategoryReportPdf : ReportInheritance
+24       {
+25           public override void Generate() =>
+26               Console.WriteLine("[PDF Content: Category Report with
+     Tables and Charts]");
+27       }
 28
-29     public class MonthlyReportHtml : ReportInheritance
-30     {
-31         public override void Generate() =>
-32             Console.WriteLine("<html><body><h1>Місячний звіт</
-h1>...</body></html>");
-33     }
+29       public class MonthlyReportHtml : ReportInheritance
+30       {
+31           public override void Generate() =>
+32               Console.WriteLine("<html><body><h1>Місячний звіт</h1>...</
+     body></html>");
+33       }
 34
-35     public class MonthlyReportJson : ReportInheritance
-36     {
-37         public override void Generate() =>
-38             Console.WriteLine("{ \"title\": \"Monthly Report\",
-\"data\": [...] }");
-39     }
+35       public class MonthlyReportJson : ReportInheritance
+36       {
+37           public override void Generate() =>
+38               Console.WriteLine("{ \"title\": \"Monthly Report\",
+     \"data\": [...] }");
+39       }
 40
-41     public class MonthlyReportPdf : ReportInheritance
-42     {
-43         public override void Generate() =>
-44             Console.WriteLine("[PDF Content: Monthly Financial
-                                                                       19
-Summary]");
-45     }
+41       public class MonthlyReportPdf : ReportInheritance
+                                                                                19
 
-
-В.2 Реалізація системи генерації звітів з використанням патерну Міст
-
+42         {
+43             public override void Generate() =>
+44                 Console.WriteLine("[PDF Content: Monthly Financial
+     Summary]");
+45       }
 46
-47     //implementor
-48     public interface IReportFormatter
-49     {
-50         void RenderHeader(string title);
-51         void RenderData(string content);
-52         void RenderFooter();
-53     }
-54
-55     //concrete implementation
-56     public class JsonFormatter : IReportFormatter
-57     {
-58         public void RenderHeader(string title) =>
-59             Console.WriteLine($"{{ \"title\": \"{title}\",");
+47   }
+
+
+         В.2 Реалізація системи генерації звітів з використанням патерну Міст
+
+ 1   //implementor
+ 2   public interface IReportFormatter
+ 3   {
+ 4       void RenderHeader(string title);
+ 5       void RenderData(string content);
+ 6       void RenderFooter();
+ 7   }
+ 8
+ 9   //concrete implementation
+10   public class JsonFormatter : IReportFormatter
+11   {
+12       public void RenderHeader(string title) =>
+13           Console.WriteLine($"{{ \"title\": \"{title}\",");
+14
+15         public void RenderData(string content) =>
+16             Console.WriteLine($" \"data\": \"{content}\",");
+17
+18         public void RenderFooter() =>
+19             Console.WriteLine(" \"status\": \"success\" }");
+20   }
+21
+22   public class PdfFormatter : IReportFormatter
+23   {
+24       public void RenderHeader(string title) =>
+25           Console.WriteLine($"[PDF] --- {title} ---");
+26
+27         public void RenderData(string content) =>
+28             Console.WriteLine($"[PDF] Body: {content}");
+29
+30         public void RenderFooter() =>
+31             Console.WriteLine("[PDF] End of Document");
+32   }
+33
+34   public class HtmlFormatter : IReportFormatter
+35   {
+36       public void RenderHeader(string title) =>
+37           Console.WriteLine($"<html><body><h1>{title}</h1>");
+38
+39         public void RenderData(string content) =>
+40             Console.WriteLine($" <p>{content}</p>");
+41
+42         public void RenderFooter() =>
+43             Console.WriteLine("</body></html>");
+44   }
+                                                                                    20
+
+45
+46    //abstraction
+47    public abstract class ReportBridge
+48    {
+49        protected IReportFormatter _formatter; //bridge
+50
+51            protected ReportBridge(IReportFormatter formatter) => _formatter =
+      formatter;
+52
+53        public abstract void Generate();
+54    }
+55
+56    //refined abstraction
+57    public class CategoryReport : ReportBridge
+58    {
+59      public CategoryReport(IReportFormatter formatter) : base(formatter)
+      { }
 60
-61         public void RenderData(string content) =>
-62             Console.WriteLine($" \"data\": \"{content}\",");
-63
-64         public void RenderFooter() =>
-65             Console.WriteLine(" \"status\": \"success\" }");
-66     }
+61        public override void Generate() {
+62            _formatter.RenderHeader("Звіт за категоріями");
+63            _formatter.RenderData("Їжа: 1200 UAH, Транспорт: 400 UAH");
+64            _formatter.RenderFooter();
+65        }
+66    }
 67
-68     public class PdfFormatter : IReportFormatter
-69     {
-70         public void RenderHeader(string title) =>
-71             Console.WriteLine($"[PDF] --- {title} ---");
-72
-73         public void RenderData(string content) =>
-74             Console.WriteLine($"[PDF] Body: {content}");
-75
-76         public void RenderFooter() =>
-77             Console.WriteLine("[PDF] End of Document");
-78     }
-79
-80     public class HtmlFormatter : IReportFormatter
-81     {
-82         public void RenderHeader(string title) =>
-83             Console.WriteLine($"<html><body><h1>{title}</h1>");
-84
-85         public void RenderData(string content) =>
-86             Console.WriteLine($" <p>{content}</p>");
-87
-88         public void RenderFooter() =>
-89             Console.WriteLine("</body></html>");
-90     }
-91
-92     //abstraction
-93     public abstract class ReportBridge
-94     {
-95         protected IReportFormatter _formatter; //bridge
-96
-                                                                      20
-97         protected ReportBridge(IReportFormatter formatter) =>
-_formatter = formatter;
-98
-99         public abstract void Generate();
-100     }
-101
-102     //refined abstraction
-103     public class CategoryReport : ReportBridge
-104     {
-105         public CategoryReport(IReportFormatter formatter) :
-base(formatter) { }
-106
-107         public override void Generate() {
-108             _formatter.RenderHeader("Звіт за категоріями");
-109             _formatter.RenderData("Їжа: 1200 UAH, Транспорт: 400
-UAH");
-110             _formatter.RenderFooter();
-111         }
-112     }
-113
-114     class Program
-115     {
-116         static void Main(string[] args)
-117         {
-118             IReportFormatter myJson = new JsonFormatter();
-119             ReportBridge myReport = new CategoryReport(myJson);
-120
-121             myReport.Generate();
-122         }
-123     }
+68    class Program
+69    {
+70        static void Main(string[] args)
+71        {
+72            IReportFormatter myJson = new JsonFormatter();
+73            ReportBridge myReport = new CategoryReport(myJson);
+74
+75                  myReport.Generate();
+76            }
+77    }
 
 
-В.3 Запит №1
+          В.3 Запит №1
 
-–   Назва інструменту та версія: Gemini 3 Flash (Google).
-–   Мета використання: створення UML-діаграми класів, що відповідає
-    патерну Міст (Bridge).
-–   Текст запиту:
+          –       Назва інструменту та версія: Gemini 3 Flash (Google).
+          –       Мета використання: створення UML-діаграми класів, що відповідає
+                  патерну Міст (Bridge).
+          –       Текст запиту:
 
-1   Згенеруй код PlantUML для структурної діаграми класів патерна
-2   Міст (Bridge) відповідно до GoF.
+1    Згенеруй код PlantUML для структурної діаграми класів патерна
+2    Міст (Bridge) відповідно до GoF.
 
+          –       Відповідь:
 
-–   Відповідь:
+    1 Ось код PlantUML для структурної діаграми патерна Міст
+    2 (Bridge), який відповідає класичному опису з книги "Банди
+                                                                    21
 
-1   Ось код PlantUML для структурної діаграми патерна Міст
-2   (Bridge), який відповідає класичному опису з книги "Банди
-3   чотирьох" (GoF), а також пояснення того, як ця схема працює:
-4
-5   ```plantuml
-6   @startuml Bridge
-7
-8   skinparam classAttributeIconSize 0
-                                                                  21
-9 skinparam monochrome true
-10 skinparam shadowing false
-11 hide empty members
+ 3   чотирьох" (GoF), а також пояснення того, як ця схема працює:
+ 4
+ 5   ```plantuml
+ 6   @startuml Bridge
+ 7
+ 8   skinparam classAttributeIconSize 0
+ 9   skinparam monochrome true
+10   skinparam shadowing false
+11   hide empty members
 12
-13 package "Abstraction Hierarchy" {
-14     abstract class Abstraction {
-15         - implementor: Implementor
-16         + Abstraction(impl: Implementor)
-17         + {abstract} featureOn()
-18         + {abstract} featureOff()
-19     }
+13   package "Abstraction Hierarchy" {
+14       abstract class Abstraction {
+15           - implementor: Implementor
+16           + Abstraction(impl: Implementor)
+17           + {abstract} featureOn()
+18           + {abstract} featureOff()
+19       }
 20
-21     class RefinedAbstractionA {
-22         + RefinedAbstractionA(impl: Implementor)
-23         + featureOn()
-24         + featureOff()
-25         + advancedFeature()
-26     }
+21       class RefinedAbstractionA {
+22           + RefinedAbstractionA(impl: Implementor)
+23           + featureOn()
+24           + featureOff()
+25           + advancedFeature()
+26       }
 27
-28     class RefinedAbstractionB {
-29         + RefinedAbstractionB(impl: Implementor)
-30         + featureOn()
-31         + featureOff()
-32     }
-33 }
-34
-35 Abstraction o-> Implementor : "делегує виконання"
-36
-37 package "Implementation Hierarchy" {
-38     interface Implementor {
-39         + {abstract} rawOn()
-40         + {abstract} rawOff()
-41     }
-42
-43     class ConcreteImplementorA {
-44         + rawOn()
-45         + rawOff()
-46     }
-47
-48     class ConcreteImplementorB {
-49         + rawOn()
-50         + rawOff()
-51     }
-52 }
-53
-54 Abstraction <|-- RefinedAbstractionA
-55 Abstraction <|-- RefinedAbstractionB
-56 Implementor <|.. ConcreteImplementorA
-57 Implementor <|.. ConcreteImplementorB
-58
-59 note top of Abstraction : Визначає високорівневий інтерфейс.
-60 \nУтримує посилання на Реалізатора.
-61 note top of Implementor : Визначає базовий інтерфейс
-62 \nдля конкретних реалізацій.
-63 note bottom of RefinedAbstractionA : Розширює інтерфейс
-64 Абстракції
-65 \n(наприклад, додає нову кнопку).
+28       class RefinedAbstractionB {
+29           + RefinedAbstractionB(impl: Implementor)
+30           + featureOn()
+31           + featureOff()
+32       }
+33   }
+34   Abstraction o-> Implementor : "делегує виконання"
+35
+36   package "Implementation Hierarchy" {
+37       interface Implementor {
+38           + {abstract} rawOn()
+39           + {abstract} rawOff()
+40       }
+41
+42       class ConcreteImplementorA {
+43           + rawOn()
+44           + rawOff()
+45       }
+46
+47       class ConcreteImplementorB {
+48           + rawOn()
+49           + rawOff()
+50       }
+51   }
+52
+53   Abstraction <|-- RefinedAbstractionA
+54   Abstraction <|-- RefinedAbstractionB
+55   Implementor <|.. ConcreteImplementorA
+56   Implementor <|.. ConcreteImplementorB
+57
+58   note top of Abstraction : Визначає високорівневий інтерфейс.
                                                                              22
-      66   note bottom of ConcreteImplementorA : Конкретна реалізація
-      67   \n(наприклад, для ОС Windows).
-      68
-      69   @enduml
-      70   ```
-      71
-      72   ###Пояснення структури діаграми
-      73   Ця діаграма візуалізує поділ системи на два незалежні рівні, що
-      74   є ключовою ознакою патерна Міст:
-      75   1. Абстракція (Ліва частина):
-      76     * Abstraction: Це базовий клас, який містить посилання на
-      77       об'єкт-реалізатор (implementor). Він не виконує роботу
-      78       самостійно, а лише слугує оболонкою для взаємодії з
-      79       клієнтом.
-      80     * RefinedAbstraction (Уточнена абстракція): Це класи, які
-      81       розширюють базовий інтерфейс, додаючи специфічну логіку
-      82       (наприклад, метод advancedFeature), але все одно
-      83       використовують реалізатора для базових операцій.
-      84   2. Реалізація (Права частина):
-      85     * Implementor (Реалізатор): Інтерфейс, який
-      86       визначає набір примітивних операцій (rawOn, rawOff). Це
-      87       фундамент, на якому будується робота абстракції.
-      88     * ConcreteImplementor: Конкретні класи, що впроваджують ці
-      89       операції за допомогою специфічного коду (наприклад,
-      90       окремо для різних ОС чи форматів даних).
-      91   3. Зв'язок (Міст):
-      92     * Лінія з порожнім ромбом (агрегація) вказує на те, що
-      93       Abstraction володіє посиланням на Implementor.
-      94     * Делегування: Коли клієнт викликає метод в
-      95       абстракції, вона просто перенаправляє (делегує) цей запит
-      96       об’єкту-реалізатору. Це дозволяє змінювати реалізацію під
-      97       час виконання програми, не впливаючи на клієнтський код.
 
+59   \nУтримує посилання на Реалізатора.
+60   note top of Implementor : Визначає базовий інтерфейс
+61   \nдля конкретних реалізацій.
+62   note bottom of RefinedAbstractionA : Розширює інтерфейс
+63   Абстракції
+64   \n(наприклад, додає нову кнопку).
+65   note bottom of ConcreteImplementorA : Конкретна реалізація
+66   \n(наприклад, для ОС Windows).
+67
+68   @enduml
+69   ```
+70
+71   ###Пояснення структури діаграми
+72   Ця діаграма візуалізує поділ системи на два незалежні рівні, що
+73   є ключовою ознакою патерна Міст:
+74   1. Абстракція (Ліва частина):
+75     * Abstraction: Це базовий клас, який містить посилання на
+76       об'єкт-реалізатор (implementor). Він не виконує роботу
+77       самостійно, а лише слугує оболонкою для взаємодії з
+78       клієнтом.
+79     * RefinedAbstraction (Уточнена абстракція): Це класи, які
+80       розширюють базовий інтерфейс, додаючи специфічну логіку
+81       (наприклад, метод advancedFeature), але все одно
+82       використовують реалізатора для базових операцій.
+83   2. Реалізація (Права частина):
+84     * Implementor (Реалізатор): Інтерфейс, який
+85       визначає набір примітивних операцій (rawOn, rawOff). Це
+86       фундамент, на якому будується робота абстракції.
+87     * ConcreteImplementor: Конкретні класи, що впроваджують ці
+88       операції за допомогою специфічного коду (наприклад,
+89       окремо для різних ОС чи форматів даних).
+90   3. Зв'язок (Міст):
+91     * Лінія з порожнім ромбом (агрегація) вказує на те, що
+92       Abstraction володіє посиланням на Implementor.
+93     * Делегування: Коли клієнт викликає метод в
+94       абстракції, вона просто перенаправляє (делегує) цей запит
+95       об’єкту-реалізатору. Це дозволяє змінювати реалізацію під
+96       час виконання програми, не впливаючи на клієнтський код.
 
       Внесок автора: проаналізовано згенерований код на відповідність стандартам
 та підтверджено коректність відображення слабкого зв’язку між абстракцією
