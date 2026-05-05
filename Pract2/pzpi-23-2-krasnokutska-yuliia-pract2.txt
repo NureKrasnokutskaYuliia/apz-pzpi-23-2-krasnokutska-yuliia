@@ -34,6 +34,7 @@
                          «Приклади програмного коду»
 3   28.03.2026 0.3       Створено розділ «Посилання на відеозапис доповіді
                          та текст хронологічного опису доповідей»
+4   04.05.2026 0.4       Створено розділ «Використані засоби ШІ»
                                                                         3
                                  2 ЗАВДАННЯ
 
@@ -244,30 +245,29 @@ Memcached використовується для швидкого доступ�
 задача виноситься у фоновий режим, щоб не блокувати користувача, знаходиться
 в додатку В.2.
                                                                              10
-     Приклад використання Redis для миттєвого отримання лічильника лайків
+      Приклад використання Redis для миттєвого отримання лічильника лайків
 знаходиться в додатку В.3.
-     Instagram активно використовує GraphQL для мобільних клієнтів, що дозволяє
+      Instagram активно використовує GraphQL для мобільних клієнтів, що дозволяє
 отримувати дані з різних мікросервісів за один запит (додаток В.4).
-     Приклад промпту для генерації рекомендацій знаходиться в додатку В.5.
 
-     3.7 Організація матеріалів у GitHub
+      3.7 Організація матеріалів у GitHub
 
-     Структура директорії:
+      Структура директорії:
 
-     Pract2/
-     ├── pzpi-23-2-krasnokutska-yuliia-pract2/
-     │    └── example
-     └── pzpi-23-2-krasnokutska-yuliia-pract2.txt
+1   Pract2/
+2   ├── pzpi-23-2-krasnokutska-yuliia-pract2/
+3   │    └── example
+4   └── pzpi-23-2-krasnokutska-yuliia-pract2.txt
 
 
-     3.8 Підготовка презентації та відеозапису
+      3.8 Підготовка презентації та відеозапису
 
-     Характеристики відео:
+      Характеристики відео:
       а)   тривалість: 13 хв;
-     б)    мова: українська;
-     в)    платформа: YouTube: https://youtu.be/Q2-P8W57DKw;
+      б)   мова: українська;
+      в)   платформа: YouTube: https://youtu.be/Q2-P8W57DKw;
       г)   доступ: за посиланням без пароля;
-     д)    додано хронологічний опис.
+      д)   додано хронологічний опис.
                                                                11
                            4 ВИСНОВКИ
 
@@ -364,85 +364,305 @@ Memcached використовується для швидкого доступ�
 
 
 Рисунок Б.12 – Слайд 12
-                                                                   19
-                             ДОДАТОК В
-            Запити до ШІ та приклади програмного коду
+                                                                             19
+                                    ДОДАТОК В
+                    Приклади програмного коду, запити до ШІ
 
-В.1 Архітектурний принцип «підписки» (Observer)
+       В.1 Архітектурний принцип «підписки» (Observer)
 
-1 def create_post(user_id, media_url):
-2      post = Post.objects.create(user_id=user_id,
-image_url=media_url)
+ 1   1 def create_post(user_id, media_url):
+ 2   2     post = Post.objects.create(user_id=user_id, image_url=media_url)
+ 3   4
+ 4   5     task_queue.push({
+ 5   6         'action': 'PROCESS_IMAGE',
+ 6   7         'post_id': post.id,
+ 7   8         'filters': 'lo-fi'
+ 8   9    })
+ 9   11
+10   12    Cache.invalidate_feed(user_id)
+11   14
+12   15    return post_status_201
+
+
+       В.2 Асинхронність та черги
+
+ 1   # tasks.py - фоновий воркер
+ 2   @app.task
+ 3   def process_image_upload(post_id, image_path):
+ 4       post = Post.objects.get(id=post_id)
+ 5       generate_thumbnails(image_path)
+ 6       is_safe = ai_safety_check(image_path)
+ 7
+ 8       if is_safe:
+ 9           post.status = 'PUBLISHED'
+10       else:
+11           post.status = 'REJECTED'
+12       post.save()
+13
+14   # views.py - обробник запиту
+15   def upload_view(request):
+16       post = create_pending_post(request.user, request.files['image'])
+17       process_image_upload.delay(post.id, post.image.path)
+18       return JsonResponse({"status": "processing", "post_id": post.id},
+     status=202)
+
+
+       В.3 Робота з кешем
+
+1    def get_like_count(post_id):
+2        cache_key = f"post_likes:{post_id}"
+3        count = redis.get(cache_key)
 4
-5      task_queue.push({
-6          'action': 'PROCESS_IMAGE',
-7          'post_id': post.id,
-8          'filters': 'lo-fi'
-9     })
-11
-12     Cache.invalidate_feed(user_id)
-14
-15     return post_status_201
+5       if count is None:
+6           count = Post.objects.get(id=post_id).likes.count()
+7           redis.setex(cache_key, 300, count)
+8
+                                                                             20
+
+9       return int(count)
 
 
-В.2 Асинхронність та черги
+       В.4 Використання API Gateway
 
-# tasks.py - фоновий воркер
-@app.task
-def process_image_upload(post_id, image_path):
-    post = Post.objects.get(id=post_id)
-    generate_thumbnails(image_path)
-    is_safe = ai_safety_check(image_path)
-
-    if is_safe:
-        post.status = 'PUBLISHED'
-    else:
-        post.status = 'REJECTED'
-    post.save()
-
-# views.py - обробник запиту
-def upload_view(request):
-    post = create_pending_post(request.user, request.files['image'])
-    process_image_upload.delay(post.id, post.image.path)
-    return JsonResponse({"status": "processing", "post_id": post.id},
-status=202)
+ 1 query GetUserProfile($username: String!) {
+ 2   user(username: $username) {
+ 3     id
+ 4     full_name
+ 5     biography
+ 6     posts(first: 12) {
+ 7        edges {
+ 8          node {
+ 9            display_url
+10            like_count
+11          }
+12        }
+13     }
+14     following_count
+15   }
+16 }
 
 
-В.3 Робота з кешем
+       В.5 Запит №1
 
-def get_like_count(post_id):
-    cache_key = f"post_likes:{post_id}"
-    count = redis.get(cache_key)
+        –   Назва інструменту та версія: Gemini 3 Flash (Google).
+        –   мета використання: отримати приклад запиту до ШІ для генерації
+            рекомендацій.
+        –   Текст запиту:
 
-    if count is None:
-        count = Post.objects.get(id=post_id).likes.count()
-        redis.setex(cache_key, 300, count)
+1    Згенерауй мені приклад запиту до ШІ для генерації рекомендацій в
+2    системі Instagram.
 
-    return int(count)
-                                                                                20
-     В.4 Використання API Gateway
+        –   Відповідь:
 
-     query GetUserProfile($username: String!) {
-       user(username: $username) {
-         id
-         full_name
-         biography
-         posts(first: 12) {
-            edges {
-              node {
-                display_url
-                like_count
-              }
-            }
-         }
-         following_count
-       }
-     }
+ 1   Ось приклад запиту для генерації рекомендацій в системі Instagram:
+ 2
+ 3   "Згенеруй JSON-структуру для мікросервісу рекомендацій Instagram, яка
+ 4   враховує user_interest_tags та last_viewed_reels_id для формування
+ 5   персоналізованої стрічки."
+ 6
+ 7   Умови формування рекомендацій:
+ 8
+ 9   1. user_interest_tags формуються на основі поведінки користувача:
+10      лайків, коментарів та часу перегляду контенту
+11   2. last_viewed_reels_id використовується для виключення вже
+12      переглянутих відео
+13   3. система повинна забезпечувати баланс між:
+14      * релевантним контентом (відповідно до інтересів користувача)
+15      * новим або популярним контентом (explore)
+16   4. відео (reels) мають вищий пріоритет у ранжуванні, ніж інші типи
+                                                                              21
 
+17      постів
+18
+19   Вимоги до результату:
+20
+21   результат повинен бути відсортований за коефіцієнтом релевантності
+     (score)
+22   для кожної рекомендації потрібно вказати причину (reason), наприклад:
+23   "based on liked posts"
+24   "trending"
+25   "similar to watched reels"
+26
+27   Формат JSON:
+28   ```json
+29   {
+30     "recommendations": [
+31        {
+32           "post_id": "12345",
+33           "score": 0.92,
+34           "reason": "based on liked posts"
+35        },
+36        {
+37           "post_id": "67890",
+38           "score": 0.81,
+39           "reason": "trending"
+40        }
+41     ],
+42     "metadata": {
+43        "source": "interest-based"
+44     }
+45   }
+46   ```
+47
+48   ### Пояснення:
+49   * score — числовий показник релевантності (0–1), який визначає порядок
+50     відображення;
+51   * reason — пояснення, чому саме цей контент рекомендований;
+52   * source — тип рекомендації (на основі інтересів або explore-
+53     механізму).
 
-     В.5 Приклад запиту до ШІ для генерації рекомендацій
+       –   Внесок автора: постановка задачі, формулювання тексту запиту, аналіз
+           отриманої відповіді. Отримана відповідь була використана без суттєвих
+           змін, оскільки вона вже містила структурованийопи умов, визначені
+           параметри рекомендацій, формат JSON для результату, пояснення
+           отриманих параметрів.
 
-     «Згенеруй JSON-структуру для мікросервісу рекомендацій Instagram, яка
-враховує user_interest_tags та last_viewed_reels_id для формування персоналізованої
-стрічки.»
+      В.6 Запит №2
+
+       –   Назва інструменту та версія: Gemini 3 Pro (Google).
+                                                                             22
+        –   Мета використання: створення UML-діаграми компонентів сервісів
+            Instagram.
+        –   Текст запиту:
+
+1    Створи мені UML-діаграму взаємодії компонентів сервісів Instagram
+
+        –   Відповідь:
+
+ 1   Ось приклад UML Component Diagram для сервісів Instagram у форматі
+ 2   PlantUML з поясненням архітектури:
+ 3
+ 4   ```plantuml
+ 5   @startuml Component Diagram
+ 6   package "Client Level" {
+ 7       [Mobile App (iOS/Android)] as Mobile
+ 8       [Web Browser (React)] as Web
+ 9   }
+10
+11   node "Edge / Delivery" {
+12       [API Gateway / Load Balancer] as Gateway
+13       [Meta CDN] as CDN
+14   }
+15
+16   package "Service Level (Microservices)" {
+17       [Django / Cinder App Server] as Logic
+18       [Feed Service] as Feed
+19       [Media Processor] as MediaProc
+20       [Ad Service] as Ads
+21   }
+22
+23   database "Data Storage Level" {
+24       [PostgreSQL (Metadata)] as Postgres
+25       [Cassandra (Activity)] as Cassandra
+26       [Redis / TAO (Cache)] as Cache
+27       [Amazon S3 (Objects)] as S3
+28   }
+29
+30   Mobile --> Gateway : REST/GraphQL
+31   Web --> Gateway : REST/GraphQL
+32   Gateway --> Logic : Thrift/RPC
+33   Logic --> Cache : Get/Set
+34   Logic --> Postgres : SQL
+35   Logic --> Cassandra : Write/Read
+36   MediaProc --> S3 : Store Media
+37   Mobile --> CDN : Fetch Media
+38   @enduml
+39   ```
+40
+41   ### Як це працює:
+42
+43   Користувач через мобільний додаток або веб-клієнт Instagram надсилає
+44   запит (REST/GraphQL) на API Gateway.
+45
+46   Gateway приймає запит, балансує навантаження і передає його на
+                                                                              23
+
+47   основний сервер логіки (Django/Cinder).
+48
+49   Сервер логіки обробляє запит: спочатку звертається до кешу
+50   (Redis/TAO), якщо даних немає — до баз даних (PostgreSQL, Cassandra).
+51
+52   Для формування стрічки використовується Feed Service, для реклами — Ad
+53   Service.
+54
+55   Якщо користувач завантажує медіа, Media Processor обробляє файл і
+56   зберігає його в S3.
+57
+58   При перегляді фото/відео клієнт отримує їх напряму через CDN,
+59   без навантаження на бекенд.
+
+        –   Внесок автора: проаналізовано згенерований UML-код компонентної
+       діаграми системи Instagram та визначено основні рівні архітектури
+(клієнтський, edge-рівень, рівень сервісів і сховищ даних). Інтерпретовано
+взаємодію між компонентами, зокрема маршрутизацію запитів через API Gateway,
+використання мікросервісів для обробки бізнес-логіки та застосування CDN і
+кешування для оптимізації продуктивності.
+
+       В.7 Запит №3
+
+        –   Назва інструменту та версія: Gemini 3 Pro (Google).
+        –   Мета використання: створення UML-діаграми послідовності.
+        –   Текст запиту:
+
+1    Створи мені UML-діаграму послідовності взаємодії сервісів
+2    Instagram, коли користувач cтворює новий пост
+
+        –   Відповідь:
+
+ 1   Ось розроблена діаграма послідовності для процесу створення поста в
+ 2   Instagram. Я спроектував її таким чином, щоб відобразити сучасну
+ 3   мікросервісну архітектуру, де основна увага приділяється асинхронності
+ 4   для забезпечення швидкості роботи інтерфейсу.
+ 5
+ 6   ```plantuml
+ 7   @startuml Sequence Diagram
+ 8   actor User
+ 9   participant "Mobile App" as App
+10   participant "API Gateway" as Gateway
+11   participant "Django Server" as Server
+12   participant "PostgreSQL" as DB
+13   participant "Message Broker (Kafka)" as Broker
+14   participant "Media Service" as Media
+15
+16   User -> App : Натискає "Опублікувати"
+                                                                           24
+
+17   App -> Gateway : POST /api/v1/posts (metadata + image)
+18   Gateway -> Server : Передає запит
+19   Server -> DB : Зберегти метадані поста (Pending)
+20   Server -> Broker : Опублікувати подію "NewPostEvent"
+21   Server --> App : 202 Accepted (Пост обробляється)
+22
+23   group Асинхронна обробка
+24       Broker -> Media : Отримати завдання на обробку
+25       Media -> Media : Ресайзинг, фільтри, транскодування
+26       Media -> DB : Оновити статус поста на "Published"
+27   end
+28
+29   App -> User : Повідомлення "Опубліковано!"
+30   @enduml
+31   ```
+32
+33   ###Як працює ця логіка
+34
+35   Діаграма демонструє взаємодію між фронтендом та набором бекенд-
+36   сервісів:
+37
+38   1. Оптимістичний інтерфейс: Коли користувач натискає кнопку, мобільний
+39      додаток не чекає на повну обробку зображення. Він відправляє запит
+40      на API Gateway, який є єдиною точкою входу.
+41   2. Швидка відповідь (202 Accepted): Django Server виконує лише
+42      мінімально необхідні дії: записує метадані (опис, геолокацію) у
+43      базу даних PostgreSQL зі статусом "Pending" та кидає подію в чергу
+44      повідомлень Kafka. Після цього він одразу каже додатку:
+45      "Прийнято", що дозволяє розблокувати інтерфейс користувача.
+46   3. Асинхронний Pipeline: Окремий Media Service (який може бути
+47      написаний на Go або C++ для швидкості) підхоплює подію з Kafka. Він
+48      займається важкою роботою: стисненням фото під різні розширення та
+49      застосуванням фільтрів.
+50   4. Фіналізація: Як тільки медіа-файли готові, сервіс оновлює статус
+51      запису в БД на "Published", і пост стає видимим для підписників.
+
+       –   Внесок автора: проаналізовано згенерований код, перевірено на
+           відповідність бізнес-логіці створення контенту.
 
